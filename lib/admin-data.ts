@@ -12,6 +12,7 @@ const META = new Set([
   "mailApproved",
   "mailError",
   "mailSending",
+  "preapproved",
   "submittedAt",
   "updatedAt",
 ]);
@@ -28,6 +29,7 @@ export async function loadEntries(kind: Kind): Promise<Entry[]> {
 
   return docs.map((doc) => {
     const fields: Record<string, string> = {};
+    if (doc.preapproved?.link) fields.addedVia = "A pre-approved link, without review";
     // Shown in the drawer with the other answers, so it is clear who else can sign in for it.
     if (Array.isArray(doc.coMaintainers) && doc.coMaintainers.length) {
       fields.coMaintainers = doc.coMaintainers.map(String).join(", ");

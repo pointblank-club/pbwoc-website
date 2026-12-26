@@ -103,7 +103,8 @@ export default function Outbox({
   const [confirmNow, setConfirmNow] = useState(false);
   const runningRef = useRef(false);
 
-  const decided = entries.filter((entry) => isDecision(entry.status));
+  // Projects added through a pre-approved link need no email: their maintainer is already in.
+  const decided = entries.filter((entry) => isDecision(entry.status) && !entry.fields.addedVia);
   const count = (state: State) => decided.filter((entry) => stateOf(entry) === state).length;
   const ready = decided.filter((entry) => stateOf(entry) === "draft");
   const waiting = count("approved");

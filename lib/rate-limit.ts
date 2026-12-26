@@ -22,6 +22,8 @@ export const LIMITS = {
   "account-write": { each: 3000 },
   "admin-login": { each: 10 },
   "admin-write": { each: 600 },
+  /** The pre-approved form saves as it is typed, so it is allowed far more. */
+  preapproved: { each: 6000 },
   /** Decision emails. One per project, plus the odd correction. */
   "admin-send": { each: 150 },
 } satisfies Record<string, { each: number; total?: number }>;

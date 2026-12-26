@@ -4,6 +4,8 @@ import { isAdmin } from "@/lib/auth";
 import { loadEntries } from "@/lib/admin-data";
 import { loadPeople, type Person } from "@/lib/admin-people";
 import { sendTime, serverNotReady } from "@/lib/outbox";
+import { listLinks, type LinkView } from "@/lib/preapproved";
+import { STAGES } from "@/content/timeline";
 import { KINDS, type Entry, type Kind } from "@/lib/statuses";
 import { lastCollection, type Collection } from "@/lib/monitor";
 import { mongoConfigured } from "@/lib/mongo";
@@ -19,6 +21,7 @@ export default async function AdminPage() {
   let collection: Collection = null;
   let problem: string | null = null;
   let sendAt: string | null = null;
+  let links: LinkView[] = [];
 
   if (!mongoConfigured()) {
     problem = "MONGODB_URI is not set, so there is nothing to read.";
@@ -32,6 +35,7 @@ export default async function AdminPage() {
       people = accounts;
       collection = collected;
       sendAt = (await sendTime())?.toISOString() ?? null;
+      links = await listLinks();
       entries = Object.fromEntries(KINDS.map((kind, i) => [kind, loaded[i]])) as typeof entries;
     } catch (err) {
       console.error("[pbwoc] admin could not read the database", err);
@@ -50,6 +54,9 @@ export default async function AdminPage() {
       discordInvite={isDiscordInvite(invite) ? invite : null}
       sendAt={sendAt}
       mailProblem={serverNotReady()}
+      links={links}
+      // A link made today works until the contribution window closes, unless changed.
+      linkExpiry={STAGES.find((stage) => stage.id === "contributions")!.end.slice(0, 10)}
     />
   );
 }

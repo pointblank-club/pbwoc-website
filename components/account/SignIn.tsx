@@ -63,7 +63,7 @@ const FLAKES = [
  * Each provider's own mark, drawn as its brand guidelines give it: Google's "G" in its four
  * colours on a white button, GitHub's mark in white on a dark one. Neither is recoloured.
  */
-function Mark({ provider }: { provider: Provider }) {
+export function Mark({ provider }: { provider: Provider }) {
   if (provider === "github") {
     return (
       <svg viewBox="0 0 16 16" aria-hidden className="auth-mark">

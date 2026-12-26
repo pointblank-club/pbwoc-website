@@ -9,12 +9,14 @@ import { GOAL, KINDS, STATUSES, statusTone, type Entry, type Kind } from "@/lib/
 import DayChart from "./DayChart";
 import Drawer, { type EntryPatch } from "./Drawer";
 import Outbox from "./Outbox";
+import PreapprovedLinks from "./PreapprovedLinks";
 import StatusBreakdown from "./StatusBreakdown";
 import People from "./People";
 import StatusPill from "./StatusPill";
 import { DAY, ago, cap } from "./format";
 import { KIND_VIEW } from "./kinds";
 import { BASE_PATH } from "@/content/site";
+import type { LinkView } from "@/lib/preapproved";
 
 export default function Dashboard({
   initial,
@@ -24,6 +26,8 @@ export default function Dashboard({
   discordInvite,
   sendAt,
   mailProblem,
+  links,
+  linkExpiry,
 }: {
   initial: Record<Kind, Entry[]>;
   people: Person[];
@@ -34,6 +38,9 @@ export default function Dashboard({
   /** What is missing on the server before any email can be sent, if anything. */
   mailProblem: string | null;
   problem: string | null;
+  links: LinkView[];
+  /** The default "works until" date for a new pre-approved link, as yyyy-mm-dd. */
+  linkExpiry: string;
 }) {
   const [all, setAll] = useState(initial);
   const [tab, setTab] = useState<Kind>("mentor");
@@ -41,6 +48,8 @@ export default function Dashboard({
   const [onPeople, setOnPeople] = useState(false);
   // The outbox is a second view of the projects: their decision emails, waiting to go.
   const [onOutbox, setOnOutbox] = useState(false);
+  // Pre-approved links: their own screen, like the outbox.
+  const [onLinks, setOnLinks] = useState(false);
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<string | null>(null);
   const [newestFirst, setNewestFirst] = useState(true);
@@ -127,7 +136,7 @@ export default function Dashboard({
         else setSelected(null);
         return;
       }
-      if (typing || event.metaKey || event.ctrlKey || onPeople || onOutbox) return;
+      if (typing || event.metaKey || event.ctrlKey || onPeople || onOutbox || onLinks) return;
       if (event.key === "/") {
         event.preventDefault();
         searchRef.current?.focus();
@@ -143,7 +152,7 @@ export default function Dashboard({
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [visible, selected, onPeople, onOutbox]);
+  }, [visible, selected, onPeople, onOutbox, onLinks]);
 
   function exportCsv() {
     const keys = Array.from(new Set(entries.flatMap((e) => Object.keys(e.fields))));
@@ -180,7 +189,7 @@ export default function Dashboard({
   const { noun } = view;
 
   return (
-    <div className="adm" data-drawer={current && !onPeople ? "open" : undefined}>
+    <div className="adm" data-drawer={current && !onPeople && !onLinks ? "open" : undefined}>
       <header className="adm-top">
         <p className="brand">
           <LogoMark />
@@ -191,10 +200,11 @@ export default function Dashboard({
             <button
               key={k}
               role="tab"
-              aria-selected={!onPeople && !onOutbox && tab === k}
+              aria-selected={!onPeople && !onOutbox && !onLinks && tab === k}
               onClick={() => {
                 setOnPeople(false);
                 setOnOutbox(false);
+                setOnLinks(false);
                 setTab(k);
                 setStatus(null);
                 setSelected(null);
@@ -210,6 +220,7 @@ export default function Dashboard({
             onClick={() => {
               setOnOutbox(true);
               setOnPeople(false);
+              setOnLinks(false);
               setTab("mentor");
               setStatus(null);
               setSelected(null);
@@ -224,15 +235,29 @@ export default function Dashboard({
             onClick={() => {
               setOnPeople(true);
               setOnOutbox(false);
+              setOnLinks(false);
               setSelected(null);
             }}
           >
             People
             <span>{people.length}</span>
           </button>
+          <button
+            role="tab"
+            aria-selected={onLinks}
+            onClick={() => {
+              setOnLinks(true);
+              setOnPeople(false);
+              setOnOutbox(false);
+              setSelected(null);
+            }}
+          >
+            Links
+            <span>{links.filter((link) => !link.revoked).length}</span>
+          </button>
         </div>
         <div className="flex items-center gap-2">
-          {!onPeople && (
+          {!onPeople && !onLinks && (
             <button
               type="button"
               className="adm-btn"
@@ -251,6 +276,7 @@ export default function Dashboard({
       </header>
 
       {onPeople && <People initial={people} collection={collection} />}
+      {onLinks && <PreapprovedLinks initial={links} defaultExpiry={linkExpiry} />}
       {onOutbox && (
         <Outbox
           entries={all.mentor}
@@ -262,7 +288,7 @@ export default function Dashboard({
           onEntries={(mentor) => setAll((prev) => ({ ...prev, mentor }))}
         />
       )}
-      <main className="adm-main" hidden={onPeople || onOutbox}>
+      <main className="adm-main" hidden={onPeople || onOutbox || onLinks}>
         {problem && <p className="adm-problem">{problem}</p>}
 
         <section className="adm-stats">
@@ -390,7 +416,7 @@ export default function Dashboard({
       </main>
 
       {/* Keyed by row, so notes and check results never leak from one entry to the next. */}
-      {current && !onPeople && (
+      {current && !onPeople && !onLinks && (
         <Drawer
           key={current.id}
           entry={current}

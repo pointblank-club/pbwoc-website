@@ -236,3 +236,200 @@ textarea.input {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+/* The pre-approved form: a save line that stays in view, and notes that say what happened. */
+.pre {
+  display: grid;
+  gap: 1.75rem;
+}
+
+.pre-status {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 10;
+  padding: 0.6rem 0;
+  background: var(--color-paper);
+  font-size: 0.875rem;
+  color: var(--color-muted);
+  border-bottom: 1px solid var(--color-rule);
+}
+
+.pre-status[data-state="offline"],
+.pre-status[data-state="stopped"] {
+  color: var(--color-danger-ink);
+}
+
+.pre-banner {
+  padding: 0.9rem 1.1rem;
+  border: 1px solid var(--color-danger);
+  border-left-width: 5px;
+  border-radius: 4px;
+  background: #fdecea;
+  color: var(--color-danger-ink);
+  line-height: 1.55;
+}
+
+.pre-note {
+  padding: 0.8rem 1rem;
+  border: 1px solid #e0b34a;
+  border-left-width: 5px;
+  border-radius: 4px;
+  background: #fff8e4;
+  line-height: 1.55;
+}
+
+.pre-link {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.pre-count {
+  margin-top: 0.3rem;
+  font-size: 0.8125rem;
+  text-align: right;
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.pre-check {
+  margin-top: 0.4rem;
+  font-size: 0.875rem;
+  color: var(--color-muted);
+}
+
+.pre-check[data-state="ok"] {
+  color: #1f7a00;
+}
+
+.pre-check[data-state="duplicate"],
+.pre-check[data-state="missing"],
+.pre-check[data-state="bad"] {
+  color: var(--color-danger-ink);
+}
+
+.pre-heading {
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.pre-live ul {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.8rem;
+}
+
+.pre-live li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-rule);
+  border-radius: 4px;
+  background: #fbfcfa;
+}
+
+.pre-live li span {
+  font-size: 0.875rem;
+  color: var(--color-muted);
+  overflow-wrap: anywhere;
+}
+
+.pre-live li em {
+  margin-left: auto;
+  font-size: 0.8125rem;
+  font-style: normal;
+  font-weight: 600;
+  color: #1f7a00;
+}
+
+.pre-live li[data-skipped] em {
+  color: var(--color-muted);
+}
+
+.pre-undo {
+  position: fixed;
+  left: 50%;
+  bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+  z-index: 20;
+  transform: translateX(-50%);
+  padding: 0.7rem 1.1rem;
+  border-radius: 4px;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-size: 0.9375rem;
+}
+
+.pre-undo .pre-link {
+  color: var(--color-green);
+}
+
+/* The pre-approved link before the projects: sign in, then the maintainer profile. */
+.pre-signin {
+  display: grid;
+  gap: 1rem;
+  max-width: 40rem;
+}
+
+.pre-signin h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.pre-signin p {
+  line-height: 1.6;
+}
+
+.pre-signin .auth-buttons {
+  margin-top: 0.5rem;
+}
+
+.pre-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.5rem;
+  margin-bottom: 0.5rem;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+  font-size: 0.875rem;
+  color: var(--color-muted);
+}
+
+.pre-steps li {
+  counter-increment: step;
+}
+
+.pre-steps li::before {
+  content: counter(step) ". ";
+}
+
+.pre-steps li[aria-current="step"] {
+  font-weight: 700;
+  color: var(--color-ink);
+}
+
+.pre-small {
+  font-size: 0.875rem;
+  color: var(--color-muted);
+}
+
+.pre-who {
+  margin-bottom: 1rem;
+  font-size: 0.9375rem;
+  color: var(--color-muted);
+}
+
+.pre-who b {
+  color: var(--color-ink);
+}
+
+.pre-who a {
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}

@@ -44,6 +44,11 @@ export async function applicationsOf(uid: string): Promise<Application[]> {
   return (await applications()).find({ uid }).sort({ createdAt: 1 }).toArray();
 }
 
+/** Whether this account has applied to any project, withdrawn or not. */
+export async function hasApplied(uid: string): Promise<boolean> {
+  return (await (await applications()).countDocuments({ uid }, { limit: 1 })) > 0;
+}
+
 export async function apply(user: User, projectId: unknown): Promise<Result> {
   if (!profileDone(user)) return refuse(409, "Finish your profile first.");
   if (isMaintainer(user)) return refuse(403, "Maintainers do not apply to projects.");

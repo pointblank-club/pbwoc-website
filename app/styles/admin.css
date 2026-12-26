@@ -982,3 +982,20 @@
     animation: none;
   }
 }
+
+/* Pre-approved links */
+.adm-pre {
+  display: grid;
+  gap: 1rem;
+}
+
+.adm-pre-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem 1rem;
+}
+
+.adm-pre-form > div {
+  flex: 1 1 14rem;
+}

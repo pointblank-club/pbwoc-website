@@ -64,15 +64,19 @@ export function signInProblem(error: unknown): string | null {
 
 /**
  * Opens the provider's sign-in window, then swaps what Firebase hands back for our own
- * session cookie. Says whether the one-time profile has been filled in.
+ * session cookie. Says whether the one-time profile has been filled in. `preapproved` is the
+ * key of a pre-approved project link, when signing in on one.
  */
 export async function signIn(
   provider: Provider,
   invite?: string,
+  preapproved?: string,
 ): Promise<{ profileDone: boolean }> {
   const { auth, instance } = await firebase();
   const source =
     provider === "google" ? new auth.GoogleAuthProvider() : new auth.GithubAuthProvider();
+  // Lets the server ask GitHub whether the address is verified on the account.
+  if (source instanceof auth.GithubAuthProvider) source.addScope("user:email");
   const result = await auth.signInWithPopup(instance, source);
   const githubToken =
     provider === "github"
@@ -82,6 +86,7 @@ export async function signIn(
     idToken: await result.user.getIdToken(),
     githubToken,
     invite,
+    preapproved,
   });
 }
 

@@ -31,6 +31,11 @@ export type User = {
    */
   emailVerified: boolean;
   confirmedByLink?: boolean;
+  /**
+   * The pre-approved project link they signed in through, with a confirmed address. It makes
+   * them a maintainer before their first project is added, so they set up that profile first.
+   */
+  preapprovedVia?: string | null;
   name: string;
   photo: string | null;
   providers: string[];
@@ -84,7 +89,8 @@ async function users() {
  * Someone whose confirmed email is on an accepted project registration is a maintainer.
  * Everyone else is a contributor. Nobody is both: a maintainer does not apply to projects.
  */
-async function rolesFor(email: string | null): Promise<Role[]> {
+async function rolesFor(email: string | null, preapproved = false): Promise<Role[]> {
+  if (email && preapproved) return ["maintainer"];
   return (await projectsOf(email)).length ? ["maintainer"] : ["contributor"];
 }
 
@@ -92,18 +98,25 @@ export const isMaintainer = (user: User) => user.roles.includes("maintainer");
 
 /**
  * Creates the account at first sign-in, and refreshes what the provider tells us after that.
- * `cameByLink` is set when they arrived through their personal sign-in link.
+ * `cameByLink` is set when we have confirmed the address ourselves: they arrived through their
+ * personal sign-in link, or GitHub told us the address is verified on their account.
+ * `preapprovedLink` is the pre-approved project link they signed in through, if any.
  */
-export async function rememberSignIn(identity: Identity, cameByLink = false): Promise<User> {
+export async function rememberSignIn(
+  identity: Identity,
+  cameByLink = false,
+  preapprovedLink: string | null = null,
+): Promise<User> {
   const collection = await users();
   const now = new Date();
   // Once a personal sign-in link has confirmed an address, it stays confirmed for that account.
   const before = await collection.findOne(
     { _id: identity.uid },
-    { projection: { confirmedByLink: 1 } },
+    { projection: { confirmedByLink: 1, preapprovedVia: 1 } },
   );
   const confirmedByLink = cameByLink || Boolean(before?.confirmedByLink);
   const emailVerified = identity.emailVerified || confirmedByLink;
+  const preapprovedVia = emailVerified ? preapprovedLink || before?.preapprovedVia || null : null;
   const user = await collection.findOneAndUpdate(
     { _id: identity.uid },
     {
@@ -111,9 +124,10 @@ export async function rememberSignIn(identity: Identity, cameByLink = false): Pr
         email: identity.email,
         emailVerified,
         confirmedByLink,
+        preapprovedVia,
         photo: identity.photo,
         providers: identity.providers,
-        roles: await rolesFor(emailVerified ? identity.email : null),
+        roles: await rolesFor(emailVerified ? identity.email : null, Boolean(preapprovedVia)),
         lastSeenAt: now,
       },
       $setOnInsert: {
@@ -377,6 +391,32 @@ export async function removeResume(user: User): Promise<ProfileResult> {
  * Stores the GitHub account behind an access token. GitHub is asked who the token belongs
  * to, so the username never comes from the browser's word. The token itself is not kept.
  */
+/**
+ * Whether GitHub lists this address as verified on the account the token belongs to. GitHub
+ * sign-ins reach us with the address marked unconfirmed, so this is how we check it ourselves.
+ */
+export async function verifiedOnGithub(accessToken: unknown, email: string | null) {
+  if (!email || typeof accessToken !== "string" || !/^[\w-]{20,255}$/.test(accessToken)) {
+    return false;
+  }
+  const response = await fetch("https://api.github.com/user/emails", {
+    headers: { Authorization: `Bearer ${accessToken}`, Accept: "application/vnd.github+json" },
+    cache: "no-store",
+    signal: AbortSignal.timeout(8000),
+  }).catch(() => null);
+  if (!response?.ok) return false;
+  const emails = (await response.json().catch(() => null)) as unknown;
+  return (
+    Array.isArray(emails) &&
+    emails.some(
+      (item) =>
+        item?.verified === true &&
+        typeof item.email === "string" &&
+        item.email.toLowerCase() === email.toLowerCase(),
+    )
+  );
+}
+
 export async function connectGithub(user: User, accessToken: unknown): Promise<ProfileResult> {
   if (typeof accessToken !== "string" || !/^[\w-]{20,255}$/.test(accessToken)) {
     return {

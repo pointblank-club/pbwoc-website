@@ -23,6 +23,7 @@ const BATCH = 4;
 /** Why an entry's email cannot go out as it stands, or null if it can. */
 export function notReady(entry: Document): string | null {
   const status = String(entry.status ?? "");
+  if (entry.preapproved) return "Added through a pre-approved link, so there is no email to send.";
   if (!isDecision(status)) return "Mark the project accepted or rejected first.";
   if (status === "rejected" && !String(entry.feedback ?? "").trim()) {
     return "A rejection always goes out with feedback. Write some first.";
