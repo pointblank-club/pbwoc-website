@@ -1,7 +1,7 @@
 import { BASE_PATH } from "@/content/site";
+import { githubPath } from "@/lib/links";
 import type { MaintainerProfile, Project } from "@/lib/projects";
 
-const bare = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
 const loginOf = (url: string) => /github\.com\/([^/?#]+)/i.exec(url)?.[1]?.toLowerCase() ?? null;
 
 /** One maintainer as they set themselves up: picture, name, bio and links. */
@@ -59,7 +59,7 @@ export default function MaintainerLine({ project }: { project: Project }) {
   const others = project.maintainers.filter((link) => !shown.has(loginOf(link) ?? ""));
   const reviewers = others.map((link) => (
     <a key={link} href={link} target="_blank" rel="noopener noreferrer">
-      {bare(link).replace(/^github\.com\//, "")}
+      {githubPath(link)}
     </a>
   ));
 

@@ -542,20 +542,14 @@
   color: var(--color-danger-ink);
 }
 
-/* Project cards, and anything laid out like one */
+/* Applicants, and the projects someone applied to */
 
-.projects,
 .applicants,
 .mine-list {
   display: grid;
   gap: 1.25rem;
 }
 
-.projects {
-  max-width: 52rem;
-}
-
-.project,
 .applicant,
 .mine-item {
   padding: 1.35rem 1.6rem 1.4rem;
@@ -567,46 +561,6 @@
 .applicant[data-selected] {
   border-color: var(--color-ink);
   box-shadow: 6px 6px 0 var(--color-green);
-}
-
-.project-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 0.75rem 1.5rem;
-}
-
-/* A square tile with the project's first letter, covered by its logo once that loads. */
-.project-logo {
-  position: relative;
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 3rem;
-  height: 3rem;
-  overflow: hidden;
-  border: 1px solid var(--color-rule);
-  border-radius: 4px;
-  background: var(--color-ink);
-  font-size: 1.25rem;
-  font-weight: 700;
-  color: var(--color-green);
-}
-
-.project-logo img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  background: #fff;
-}
-
-/* Beside a logo, the title takes the room that is left and the action stays on the right. */
-.project-title {
-  flex: 1 1 12rem;
-  min-width: 0;
 }
 
 .dash-title-logo {
@@ -621,7 +575,6 @@
   font-size: 1rem;
 }
 
-.project h2,
 .mine-item h2,
 .applicant h3 {
   font-size: 1.375rem;
@@ -629,55 +582,6 @@
   letter-spacing: -0.03em;
 }
 
-.project h3 {
-  margin-top: 1.1rem;
-  font-size: 0.9375rem;
-  font-weight: 600;
-}
-
-.project-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1.25rem;
-  margin-top: 0.4rem;
-  font-size: 0.875rem;
-  color: var(--color-muted);
-}
-
-.project-text {
-  margin-top: 0.9rem;
-  max-width: 68ch;
-  line-height: 1.6;
-  white-space: pre-line;
-  overflow-wrap: anywhere;
-  color: var(--color-ink-body);
-}
-
-.project h3 + .project-text {
-  margin-top: 0.35rem;
-}
-
-/* A card shows the first few lines of the description. Opening "More" shows all of it. */
-.project-summary {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  overflow: hidden;
-}
-
-.project:has(.project-more[open]) .project-summary {
-  display: block;
-}
-
-.project-more {
-  margin-top: 0.6rem;
-}
-
-.project-summary {
-  margin-top: 0.7rem;
-}
-
-.project-more summary,
 .doc-row-guide summary {
   width: fit-content;
   cursor: pointer;
@@ -685,15 +589,6 @@
   font-weight: 500;
   text-decoration: underline;
   text-underline-offset: 3px;
-}
-
-.project-by {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1rem;
-  margin-top: 1.25rem;
-  font-size: 0.875rem;
-  color: var(--color-muted);
 }
 
 .applicant-files {
@@ -1140,11 +1035,6 @@
 
 .form-editor-preview .doc-row:first-child {
   padding-top: 0;
-}
-
-/* The logo sits closer to its title than the title does to the action across the card. */
-.project-logo + .project-title {
-  margin-left: -0.6rem;
 }
 
 /* Profile setup: the steps down the side, one step's questions beside them */

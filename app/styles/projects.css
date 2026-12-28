@@ -34,26 +34,6 @@
   color: var(--color-ink-body);
 }
 
-.projects {
-  display: grid;
-  gap: 1.25rem;
-  max-width: 52rem;
-}
-
-.project {
-  padding: 1.35rem 1.6rem 1.4rem;
-  border: 1px solid var(--color-rule);
-  border-radius: 4px;
-  background: #fbfcfa;
-  /* A link from the home page lands with the card clear of the fixed header. */
-  scroll-margin-top: 6rem;
-}
-
-.project:target {
-  border-color: var(--color-ink);
-  box-shadow: 6px 6px 0 var(--color-green);
-}
-
 .project-head {
   display: flex;
   flex-wrap: wrap;
@@ -99,18 +79,6 @@
   margin-left: -0.6rem;
 }
 
-.project h2 {
-  font-size: 1.375rem;
-  font-weight: 700;
-  letter-spacing: -0.03em;
-}
-
-.project h3 {
-  margin-top: 1.1rem;
-  font-size: 0.9375rem;
-  font-weight: 600;
-}
-
 .project-links {
   display: flex;
   flex-wrap: wrap;
@@ -129,36 +97,6 @@
   color: var(--color-ink-body);
 }
 
-.project h3 + .project-text {
-  margin-top: 0.35rem;
-}
-
-/* A card shows the first few lines of the description. Opening "More" shows all of it. */
-.project-summary {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  overflow: hidden;
-  margin-top: 0.7rem;
-}
-
-.project:has(.project-more[open]) .project-summary {
-  display: block;
-}
-
-.project-more {
-  margin-top: 0.6rem;
-}
-
-.project-more summary {
-  width: fit-content;
-  cursor: pointer;
-  font-size: 0.875rem;
-  font-weight: 500;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
 .project-by {
   display: flex;
   flex-wrap: wrap;
@@ -168,7 +106,7 @@
   color: var(--color-muted);
 }
 
-/* The public list: a grid of short cards, each opening the whole project in a box. */
+/* The list of projects: a grid of short cards, each opening the whole project in a box. */
 .project-search {
   display: flex;
   flex-wrap: wrap;
@@ -209,30 +147,24 @@
   gap: 1rem;
 }
 
-.project-grid li {
-  /* A link from the home page lands with the card clear of the fixed header. */
-  scroll-margin-top: 6rem;
-}
-
 .project-tile {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 0.85rem;
-  width: 100%;
-  height: 100%;
   padding: 1.2rem 1.3rem 1.1rem;
   border: 1px solid var(--color-rule);
   border-radius: 4px;
   background: #fbfcfa;
-  text-align: left;
-  cursor: pointer;
+  /* A link from the home page lands with the card clear of the fixed header. */
+  scroll-margin-top: 6rem;
   transition:
     border-color 140ms ease,
     box-shadow 140ms ease;
 }
 
 .project-tile:hover,
-.project-tile:focus-visible {
+.project-tile:has(.project-tile-more:focus-visible) {
   border-color: var(--color-ink);
   box-shadow: 5px 5px 0 var(--color-green);
 }
@@ -241,28 +173,26 @@
   display: flex;
   align-items: center;
   gap: 0.85rem;
+}
+
+.project-tile-head > div {
   min-width: 0;
 }
 
-.project-tile-head > span:last-child {
-  display: grid;
-  gap: 0.1rem;
-  min-width: 0;
-}
-
-.project-tile-head b {
-  font-size: 1.125rem;
-  font-weight: 700;
-  letter-spacing: -0.025em;
-  line-height: 1.25;
+.project-tile-head h2 {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   overflow: hidden;
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.25;
 }
 
-.project-tile-head small {
+.project-tile-head p {
   overflow: hidden;
+  margin-top: 0.1rem;
   font-size: 0.8125rem;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -279,12 +209,55 @@
   color: var(--color-ink-body);
 }
 
-.project-tile-more {
+.project-asks {
+  font-size: 0.8125rem;
+  color: var(--color-muted);
+}
+
+.project-dialog .project-asks {
+  margin-top: 1.3rem;
+  font-size: 0.875rem;
+}
+
+.project-tile-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
   margin-top: auto;
   font-size: 0.875rem;
+}
+
+.project-tile-more {
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* Stretches the button over the card, so a press anywhere on it opens the project. */
+.project-tile-more::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.project-tile-more:focus-visible {
+  outline: none;
+}
+
+/* Above the stretched button, so the action keeps its own press. */
+.project-tile-action {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  min-height: 2.2rem;
+}
+
+.project-tile-action > .btn {
+  padding: 0.6rem 1.1rem;
+  font-size: 0.875rem;
 }
 
 .project-dialog {
@@ -358,6 +331,7 @@
 .project-dialog-actions {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 0.75rem;
   margin-top: 1.6rem;
 }
