@@ -213,7 +213,7 @@ try {
   await c.waitForURL(/\/dashboard$/, { timeout: 30000 });
   step("step 4: confirmed, and landed on the dashboard");
 
-  const card = c.locator(".project", { hasText: `Zz real run ${tag}` });
+  const card = c.locator(".project-tile", { hasText: `Zz real run ${tag}` });
   await card.scrollIntoViewIfNeeded();
   await card.getByRole("button", { name: "Apply" }).tap();
   await c.locator("dialog[open]").getByRole("button", { name: "Apply" }).tap();

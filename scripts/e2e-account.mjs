@@ -1328,7 +1328,7 @@ try {
     ]);
     const page = await context2.newPage();
     await page.goto(`${base}/dashboard`, { waitUntil: "networkidle" });
-    const card = page.locator(".project", { hasText: `${tag} project 3` });
+    const card = page.locator(".project-tile", { hasText: `${tag} project 3` });
     await card.getByRole("button", { name: "Apply" }).click();
     await page.locator("dialog[open]").getByRole("button", { name: "Cancel" }).click();
     assert.equal(
