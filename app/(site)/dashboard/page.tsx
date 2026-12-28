@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { ApplyButton } from "@/components/account/ApplicationActions";
-import ProjectCard from "@/components/account/ProjectCard";
+import ProjectGrid from "@/components/account/ProjectGrid";
 import Link from "@/components/Link";
 import { dayOf } from "@/content/timeline";
 import { isMaintainer, requireMember } from "@/lib/account/users";
@@ -11,7 +11,7 @@ import {
   MAX_APPLICATIONS,
   projectsVisible,
 } from "@/lib/program";
-import { listProjects } from "@/lib/projects";
+import { listProjects, type Project } from "@/lib/projects";
 import WrongLink from "@/components/account/WrongLink";
 
 /** The Projects tab: every project taking part, and a way to apply to each. */
@@ -42,6 +42,20 @@ export default async function DashboardProjects() {
   const open = applicationsOpen();
   const full = mine.length >= MAX_APPLICATIONS;
 
+  function actionFor({ id, name }: Project) {
+    if (applied.has(id)) {
+      return (
+        <Link href="/dashboard/mine" className="dash-applied">
+          Applied
+        </Link>
+      );
+    }
+    if (!open) return null;
+    if (full) return <span className="dash-muted">Limit reached</span>;
+    return <ApplyButton projectId={id} name={name} limit={MAX_APPLICATIONS} />;
+  }
+  const actions = Object.fromEntries(projects.map((project) => [project.id, actionFor(project)]));
+
   return (
     <>
       <WrongLink user={user} />
@@ -53,21 +67,7 @@ export default async function DashboardProjects() {
             : "Applications are closed. The contribution window has ended."}
       </p>
       {projects.length === 0 && <p className="dash-empty">No projects have been listed yet.</p>}
-      <div className="projects">
-        {projects.map((project) => (
-          <ProjectCard key={project.id} project={project}>
-            {applied.has(project.id) ? (
-              <Link href="/dashboard/mine" className="dash-applied">
-                Applied
-              </Link>
-            ) : open && !full ? (
-              <ApplyButton projectId={project.id} name={project.name} limit={MAX_APPLICATIONS} />
-            ) : open ? (
-              <span className="dash-muted">Limit reached</span>
-            ) : null}
-          </ProjectCard>
-        ))}
-      </div>
+      {projects.length > 0 && <ProjectGrid projects={projects} actions={actions} />}
     </>
   );
 }
