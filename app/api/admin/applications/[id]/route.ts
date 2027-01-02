@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { isAdmin } from "@/lib/auth";
+import { checkCommunity } from "@/lib/community";
 import { db } from "@/lib/mongo";
 import { withinHourlyLimit } from "@/lib/rate-limit";
 import { notReady } from "@/lib/outbox";
@@ -30,6 +31,13 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   }
   if (typeof body.notes === "string") set.notes = body.notes.slice(0, 8000);
   if (typeof body.feedback === "string") set.feedback = body.feedback.slice(0, 8000);
+  let clearCommunity = false;
+  if (kind === "mentor" && typeof body.community === "string") {
+    const checked = await checkCommunity(body.community);
+    if (!checked.ok) return NextResponse.json({ error: checked.error }, { status: 400 });
+    if (checked.url) set.community = checked.url;
+    else clearCommunity = true;
+  }
 
   try {
     const collection = (await db()).collection(COLLECTIONS[kind]);
@@ -42,6 +50,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
       (set.status !== undefined && set.status !== before.status) ||
       (set.feedback !== undefined && set.feedback !== (before.feedback ?? ""));
     if (changed || body.approved === false) unset.mailApproved = "";
+    if (clearCommunity) unset.community = "";
     if (body.approved === true && kind === "mentor") {
       const problem = notReady({ ...before, ...set });
       if (problem) return NextResponse.json({ error: problem }, { status: 409 });

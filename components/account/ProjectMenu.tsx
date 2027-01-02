@@ -1,16 +1,21 @@
 import Link from "@/components/Link";
 
-/** The two things a maintainer does with a project: read applicants, and say what to send. */
+/** What a maintainer does with a project: read applicants, say what to send, and where to talk. */
 export default function ProjectMenu({
   projectId,
   current,
 }: {
   projectId: string;
-  current: "applicants" | "form";
+  current: "applicants" | "form" | "community";
 }) {
   const items = [
     { key: "applicants", href: `/dashboard/maintain/${projectId}`, label: "Applicants" },
     { key: "form", href: `/dashboard/maintain/${projectId}/form`, label: "What applicants upload" },
+    {
+      key: "community",
+      href: `/dashboard/maintain/${projectId}/community`,
+      label: "Community link",
+    },
   ];
   return (
     <nav className="project-menu" aria-label="This project">

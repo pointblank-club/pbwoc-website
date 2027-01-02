@@ -6,6 +6,7 @@ const META = new Set([
   "kind",
   "status",
   "notes",
+  "community",
   "feedback",
   "decisionSent",
   "invited",
@@ -43,6 +44,7 @@ export async function loadEntries(kind: Kind): Promise<Entry[]> {
       status: STATUSES[kind].includes(doc.status) ? doc.status : STATUSES[kind][0],
       feedback: typeof doc.feedback === "string" ? doc.feedback : "",
       notes: typeof doc.notes === "string" ? doc.notes : "",
+      community: typeof doc.community === "string" ? doc.community : "",
       decisionSent: doc.decisionSent
         ? {
             status: String(doc.decisionSent.status),

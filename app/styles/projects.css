@@ -499,3 +499,11 @@
   margin-top: 0.25rem;
   font-size: 0.9375rem;
 }
+
+/* A project's chat or forum, set by its maintainer. Reads as a link among the others, a little stronger. */
+.project-community {
+  font-weight: 600;
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}

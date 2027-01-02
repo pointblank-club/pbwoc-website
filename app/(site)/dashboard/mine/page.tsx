@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { WithdrawButton } from "@/components/account/ApplicationActions";
+import CommunityLink from "@/components/account/CommunityLink";
 import DocumentRow from "@/components/account/DocumentRow";
 import FileField from "@/components/account/FileField";
 import ProjectLogo from "@/components/account/ProjectLogo";
@@ -87,6 +88,7 @@ export default async function MyProjects() {
                     <a href={project.repoUrl} target="_blank" rel="noopener noreferrer">
                       {project.repoUrl.replace(/^https?:\/\//, "")}
                     </a>
+                    <CommunityLink community={project.community} />
                   </p>
                 </div>
                 <div className="mine-status">

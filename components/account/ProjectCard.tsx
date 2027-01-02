@@ -1,4 +1,5 @@
 import type { Project } from "@/lib/projects";
+import CommunityLink from "./CommunityLink";
 import MaintainerLine from "./MaintainerLine";
 import ProjectLogo from "./ProjectLogo";
 
@@ -48,6 +49,7 @@ export default function ProjectCard({
                 {bare(project.projectUrl)}
               </a>
             )}
+            <CommunityLink community={project.community} />
             {!full && (
               <span>
                 Asks for{" "}

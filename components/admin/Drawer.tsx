@@ -47,6 +47,7 @@ export type EntryPatch = {
   status?: string;
   notes?: string;
   feedback?: string;
+  community?: string;
   /** Approves the decision email as it stands, or withdraws the approval. */
   approved?: boolean;
 };
@@ -171,6 +172,17 @@ export default function Drawer({
             entry={entry}
             discordInvite={discordInvite}
             onPatch={(change) => onPatch(entry.id, change)}
+          />
+        )}
+
+        {entry.kind === "mentor" && (
+          <NoteField
+            id="adm-community"
+            label="Community link"
+            hint="Discord, Slack, Telegram or forum, shown on the project. Empty removes it."
+            rows={1}
+            saved={entry.community}
+            onSave={(community) => onPatch(entry.id, { community: community.trim() })}
           />
         )}
 

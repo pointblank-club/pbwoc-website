@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "@/components/Link";
 import type { Project } from "@/lib/projects";
+import CommunityLink from "./CommunityLink";
 import MaintainerLine from "./MaintainerLine";
 import ProjectLogo from "./ProjectLogo";
 
@@ -141,6 +142,7 @@ export default function ProjectGrid({ projects }: { projects: Project[] }) {
                       {bare(open.projectUrl)}
                     </a>
                   )}
+                  <CommunityLink community={open.community} />
                 </p>
               </div>
               <button
@@ -175,6 +177,7 @@ export default function ProjectGrid({ projects }: { projects: Project[] }) {
               >
                 Open the repository
               </a>
+              <CommunityLink community={open.community} button />
             </div>
           </div>
         )}

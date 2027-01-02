@@ -6,6 +6,7 @@ import {
   MAX_DOCUMENTS,
   type ProjectDocument,
 } from "@/lib/file-rules";
+import { communityOf, type Community } from "@/lib/community";
 import { db } from "@/lib/mongo";
 import { COLLECTIONS, GOAL } from "@/lib/statuses";
 
@@ -25,6 +26,8 @@ export type Project = {
   maintainers: string[];
   /** What applicants are asked to upload. Set by the maintainer, one to three of them. */
   documents: ProjectDocument[];
+  /** Where contributors can talk to the maintainers, if the maintainer gave one. */
+  community: Community | null;
   /**
    * Everyone who maintains it and has set up their profile: the person who registered it
    * first, then any co-maintainers, in the order they were added.
@@ -68,6 +71,7 @@ function toProject(row: WithId<Document>): Project {
       .split("\n")
       .filter((line) => link(line)),
     documents: readDocuments(row.documents) ?? DEFAULT_DOCUMENTS,
+    community: communityOf(row.community),
     profiles: [],
   };
 }
@@ -206,6 +210,16 @@ export async function projectsOf(email: string | null): Promise<Project[]> {
     .sort({ projectName: 1 })
     .toArray();
   return rows.map(toProject);
+}
+
+/** Stores a project's community link, or removes it. The caller has checked the link and who is asking. */
+export async function storeCommunity(projectId: string, url: string | null) {
+  await (
+    await accepted()
+  ).updateOne(
+    { _id: new ObjectId(projectId) },
+    url ? { $set: { community: url } } : { $unset: { community: "" } },
+  );
 }
 
 /** Stores what a project asks its applicants for. The caller has checked who is asking. */

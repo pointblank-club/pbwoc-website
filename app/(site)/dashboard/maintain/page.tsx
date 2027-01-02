@@ -21,6 +21,7 @@ export default async function Maintain() {
     );
   }
   const counts = await countApplicants(projects.map((project) => project.id));
+  const noCommunity = projects.filter((project) => !project.community);
 
   return (
     <>
@@ -28,6 +29,15 @@ export default async function Maintain() {
         Open a project to read who applied and what they wrote. Contributors are not told who was
         selected until the announcement.
       </p>
+      {noCommunity.length > 0 && (
+        <p className="community-nudge">
+          New: you can add a link to your Discord, Slack, Telegram or forum, so contributors can
+          talk to you. It shows on your project.{" "}
+          <Link href={`/dashboard/maintain/${noCommunity[0].id}/community`}>
+            Add a community link{noCommunity.length > 1 ? ` to ${noCommunity[0].name}` : ""}
+          </Link>
+        </p>
+      )}
       <ul className="maintain-list">
         {projects.map((project) => {
           const n = counts.get(project.id) ?? 0;

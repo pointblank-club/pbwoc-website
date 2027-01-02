@@ -1,5 +1,6 @@
 import { ObjectId } from "mongodb";
 import { isMaintainer, profileDone, type User } from "@/lib/account/users";
+import { checkCommunity } from "@/lib/community";
 import type { ProjectDocument, StoredFile } from "@/lib/file-rules";
 import { deleteFile, saveFile } from "@/lib/files";
 import { db } from "@/lib/mongo";
@@ -9,6 +10,7 @@ import {
   listProjects,
   projectsOf,
   readDocuments,
+  storeCommunity,
   storeDocuments,
 } from "@/lib/projects";
 
@@ -149,6 +151,23 @@ export async function removeFile(user: User, id: string, documentId: unknown): P
  * list also deletes what applicants had already uploaded for it, so the count of those is
  * reported back first unless `confirmed` is set.
  */
+/** A maintainer sets, changes or clears their project's community link. */
+export async function setCommunity(
+  user: User,
+  projectId: string,
+  body: unknown,
+): Promise<Result<{ url: string | null }>> {
+  const project = (user.emailVerified ? await projectsOf(user.email) : []).find(
+    (p) => p.id === projectId,
+  );
+  if (!project) return refuse(404, "That project was not found.");
+  const raw = typeof body === "object" && body !== null ? (body as Record<string, unknown>) : {};
+  const checked = await checkCommunity(raw.url);
+  if (!checked.ok) return refuse(400, checked.error);
+  await storeCommunity(projectId, checked.url);
+  return { ok: true, url: checked.url };
+}
+
 export async function setDocuments(
   user: User,
   projectId: string,
